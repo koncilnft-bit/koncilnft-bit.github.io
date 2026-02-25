@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Wedding Quest: Gilang & Fernanda</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Font Classes */
+        .font-pixel { font-family: 'Press Start 2P', cursive; line-height: 1.5; }
+        .font-pixel-text { font-family: 'VT323', monospace; }
+
+        /* Classic RPG Blue Background */
+        body {
+            background-color: #050510;
+            background-image: 
+                linear-gradient(#111122 1px, transparent 1px),
+                linear-gradient(90deg, #111122 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* RPG Dialog Box Style */
+        .rpg-box {
+            background-color: #00008b; /* Dark Blue */
+            border: 4px solid #ffffff;
+            border-radius: 4px;
+            box-shadow: 
+                inset -4px -4px 0px 0px rgba(0,0,0,0.5),
+                4px 4px 0px 0px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        
+        /* Pixel Button */
+        .pixel-btn {
+            background-color: #d10000;
+            color: white;
+            border: 4px solid white;
+            box-shadow: 4px 4px 0px 0px #000;
+            transition: all 0.1s;
+        }
+        .pixel-btn:hover {
+            background-color: #ff3333;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px #000;
+        }
+        .pixel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #000;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Blinking Cursor / Text */
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* Floating Animation */
+        .floating { animation: float 3s ease-in-out infinite; }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Form Inputs RPG Style */
+        .rpg-input {
+            background-color: #000;
+            border: 2px solid #fff;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            font-size: 1.25rem;
+        }
+        .rpg-input:focus {
+            outline: none;
+            border-color: #ffff00;
+        }
+
+        /* Hide scrollbar for gallery */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Parallax Hero */
+        .parallax-bg {
+            background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&q=80&w=2000');
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: relative;
+        }
+        .parallax-overlay {
+            background: rgba(5, 5, 16, 0.8); /* Dark overlay to maintain 8-bit vibe */
+        }
+
+        /* Menjaga kualitas pixel art agar tidak blur saat dibesarkan */
+        .pixelated-img {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Audio Element (Hidden) -->
+    <audio id="bg-music" loop>
+        <!-- Ganti src dengan Link Musik Anda -->
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Control Button -->
+    <button id="music-toggle" class="fixed bottom-4 right-4 z-50 w-12 h-12 bg-yellow-400 border-2 border-white rounded-full flex items-center justify-center shadow-[2px_2px_0px_#000] text-black hidden font-pixel text-xs">
+        ♪
+    </button>
+
+    <!-- COVER SCREEN (PRESS START) -->
+    <div id="cover-screen" class="fixed inset-0 z-[100] bg-[#050510] flex flex-col items-center justify-center transition-transform duration-1000 ease-in-out">
+        <div class="text-center px-4">
+            <h2 class="font-pixel text-yellow-400 text-sm md:text-base mb-2">A NEW QUEST BEGINS</h2>
+            <h1 class="font-pixel text-2xl md:text-4xl leading-tight mb-8 text-white floating">
+                GILANG<br>
+                <span class="text-pink-500 text-lg md:text-2xl">&</span><br>
+                FERNANDA
+            </h1>
+            <p class="font-pixel-text text-xl md:text-2xl text-gray-300 mb-12">25 . 02 . 2026</p>
+            
+            <button id="btn-start" class="pixel-btn font-pixel text-sm md:text-base px-6 py-4 blink">
+                > PRESS START <
+            </button>
+            <p class="font-pixel-text text-gray-500 mt-4 text-lg">Tap to open invitation</p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT (Hidden initially) -->
+    <main id="main-content" class="hidden opacity-0 transition-opacity duration-1000">
+        
+        <!-- HERO SECTION (Parallax) -->
+        <section class="relative min-h-screen flex items-center justify-center parallax-bg">
+            <div class="absolute inset-0 parallax-overlay"></div>
+            
+            <div class="relative z-10 w-11/12 max-w-2xl mx-auto rpg-box p-6 md:p-10 text-center mt-10">
+                <!-- Hero Image Pasangan (Menggunakan Google User Content Link) -->
+                <div class="w-48 md:w-64 mx-auto border-4 border-white mb-6 bg-black flex justify-center items-center p-2 rounded-sm shadow-lg">
+                    <img src="https://lh3.googleusercontent.com/d/1-n1NFI6GAy8QZR-1Q_hPm8iXweKGZQyW=w1000" alt="Hero Image Pasangan" class="w-full h-auto object-contain pixelated-img" onerror="this.onerror=null; this.src='https://placehold.co/400x600/00008b/FFF?text=Image+Blocked+By+Drive';">
+                </div>
+                
+                <p class="font-pixel-text text-2xl mb-2 text-yellow-300">Level 1: The Wedding</p>
+                <h2 class="font-pixel text-xl md:text-2xl mb-6 text-white leading-loose">
+                    ACHMAD GILANG RIZKIAWAN<br>
+                    <span class="text-pink-500 text-sm">x</span><br>
+                    FERNANDA FITRI ARIANTO
+                </h2>
+                <div class="font-pixel-text text-xl md:text-2xl space-y-2 text-gray-200">
+                    <p>Membuka babak baru dalam petualangan hidup kami.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- COUNTDOWN SECTION -->
+        <section class="py-16 px-4">
+            <div class="max-w-3xl mx-auto text-center reveal">
+                <h3 class="font-pixel text-yellow-400 text-lg md:text-xl mb-8">TIME REMAINING</h3>
+                <div class="flex justify-center gap-2 md:gap-4 font-pixel text-xs md:text-sm">
+                    <div class="rpg-box p-3 md:p-4 w-20 md:w-24 text-center">
+                        <span id="days" class="block text-2xl md:text-3xl text-white mb-2">00</span>
+                        <span class="text-gray-400 text-[10px] md:text-xs">DAYS</span>
+                    </div>
+                    <div class="rpg-box p-3 md:p-4 w-20 md:w-24 text-center">
+                        <span id="hours" class="block text-2xl md:text-3xl text-white mb-2">00</span>
+                        <span class="text-gray-400 text-[10px] md:text-xs">HRS</span>
+                    </div>
+                    <div class="rpg-box p-3 md:p-4 w-20 md:w-24 text-center">
+                        <span id="minutes" class="block text-2xl md:text-3xl text-white mb-2">00</span>
+                        <span class="text-gray-400 text-[10px] md:text-xs">MIN</span>
+                    </div>
+                    <div class="rpg-box p-3 md:p-4 w-20 md:w-24 text-center">
+                        <span id="seconds" class="block text-2xl md:text-3xl text-white mb-2 text-pink-500">00</span>
+                        <span class="text-gray-400 text-[10px] md:text-xs">SEC</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EVENT DETAILS & MAPS -->
+        <section class="py-16 px-4 bg-[#0a0a1a]">
+            <div class="max-w-4xl mx-auto space-y-8 reveal">
+                <h3 class="font-pixel text-yellow-400 text-center text-lg md:text-xl mb-10">QUEST LOCATIONS</h3>
+                
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Akad Card -->
+                    <div class="rpg-box p-6 relative">
+                        <div class="absolute -top-4 -left-4 bg-pink-600 text-white font-pixel text-xs p-2 border-2 border-white shadow-[2px_2px_0px_#000]">
+                            MAIN QUEST
+                        </div>
+                        <h4 class="font-pixel text-md mb-4 text-center mt-2">AKAD NIKAH</h4>
+                        <div class="font-pixel-text text-xl space-y-2 text-center mb-6">
+                            <p class="text-yellow-200">25 Februari 2026</p>
+                            <p>Pukul 14:22 WIB</p>
+                            <p class="text-gray-300 mt-4">Lokasi:</p>
+                            <p class="text-white">Bantur Kab. Malang</p>
+                        </div>
+                    </div>
+
+                    <!-- Resepsi Card -->
+                    <div class="rpg-box p-6 relative">
+                        <div class="absolute -top-4 -left-4 bg-blue-600 text-white font-pixel text-xs p-2 border-2 border-white shadow-[2px_2px_0px_#000]">
+                            SIDE QUEST
+                        </div>
+                        <h4 class="font-pixel text-md mb-4 text-center mt-2">RESEPSI</h4>
+                        <div class="font-pixel-text text-xl space-y-2 text-center mb-6">
+                            <p class="text-yellow-200">25 Februari 2026</p>
+                            <p>Pukul 14:22 WIB</p>
+                            <p class="text-gray-300 mt-4">Lokasi:</p>
+                            <p class="text-white">Masjid Bantur</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Google Maps -->
+                <div class="rpg-box p-2 mt-8">
+                    <p class="font-pixel-text text-xl text-center mb-2 text-yellow-300">>> Peta Dunia (World Map)</p>
+                    <div class="w-full h-64 md:h-96 border-2 border-black bg-gray-800">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126356.12608405021!2d112.47466847180145!3d-8.329944682496884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd61e685f0b5d5d%3A0x4027a76e3530960!2sBantur%2C%20Malang%20Regency%2C%20East%20Java!5e0!3m2!1sen!2sid!4v1700000000000!5m2!1sen!2sid" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0; filter: grayscale(50%) contrast(120%);" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LOVE STORY -->
+        <section class="py-16 px-4">
+            <div class="max-w-3xl mx-auto reveal">
+                <div class="rpg-box p-6 md:p-10 relative">
+                    <div class="absolute bottom-4 right-4 animate-bounce">
+                        <div class="w-0 h-0 border-l-[8px] border-l-transparent border-t-[12px] border-t-white border-r-[8px] border-r-transparent"></div>
+                    </div>
+                    <h3 class="font-pixel text-yellow-400 text-sm md:text-base mb-6">>> LORE: CERITA CINTA KAMI</h3>
+                    <div class="font-pixel-text text-xl md:text-2xl text-gray-200 leading-relaxed min-h-[100px]" id="story-text">
+                        "Pokoknya"
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GALLERY -->
+        <section class="py-16 px-4 bg-[#0a0a1a]">
+            <div class="max-w-5xl mx-auto reveal">
+                <h3 class="font-pixel text-yellow-400 text-center text-lg md:text-xl mb-10">INVENTORY: MEMORIES</h3>
+                
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4">
+                    <!-- Ganti src dengan link gambar asli -->
+                    <div class="rpg-box p-1 aspect-square"><img src="https://placehold.co/400x400/00008b/FFF?text=Foto+1" alt="Galeri 1" class="w-full h-full object-cover border-2 border-black"></div>
+                    <div class="rpg-box p-1 aspect-square"><img src="https://placehold.co/400x400/00008b/FFF?text=Foto+2" alt="Galeri 2" class="w-full h-full object-cover border-2 border-black"></div>
+                    <div class="rpg-box p-1 aspect-square"><img src="https://placehold.co/400x400/00008b/FFF?text=Foto+3" alt="Galeri 3" class="w-full h-full object-cover border-2 border-black"></div>
+                    <div class="rpg-box p-1 aspect-square"><img src="https://placehold.co/400x400/00008b/FFF?text=Foto+4" alt="Galeri 4" class="w-full h-full object-cover border-2 border-black"></div>
+                    <div class="rpg-box p-1 aspect-square"><img src="https://placehold.co/400x400/00008b/FFF?text=Foto+5" alt="Galeri 5" class="w-full h-full object-cover border-2 border-black"></div>
+                    <div class="rpg-box p-1 aspect-square"><img src="https://placehold.co/400x400/00008b/FFF?text=Foto+6" alt="Galeri 6" class="w-full h-full object-cover border-2 border-black"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEDDING GIFT -->
+        <section class="py-16 px-4">
+            <div class="max-w-md mx-auto reveal">
+                <div class="rpg-box p-6 text-center">
+                    <h3 class="font-pixel text-yellow-400 text-md mb-6">LOOT DROP (WEDDING GIFT)</h3>
+                    <p class="font-pixel-text text-xl mb-4 text-gray-300">Bagi rekan-rekan yang ingin memberikan tanda kasih, dapat mengirimkan melalui:</p>
+                    
+                    <div class="bg-black border-2 border-gray-600 p-4 mb-4">
+                        <p class="font-pixel text-xs text-white mb-2">BANK BNI</p>
+                        <p class="font-pixel-text text-3xl text-yellow-300 tracking-widest" id="rekening">1234567</p>
+                        <p class="font-pixel-text text-lg text-gray-400">A.N. Gilang / Fernanda</p>
+                    </div>
+                    
+                    <button onclick="copyRekening()" class="pixel-btn font-pixel text-[10px] px-4 py-3 w-full flex items-center justify-center gap-2">
+                        <span>[COPY NOMOR REKENING]</span>
+                    </button>
+                    <p id="copy-msg" class="font-pixel-text text-green-400 text-lg mt-2 h-6 opacity-0 transition-opacity">Berhasil disalin!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP & GUESTBOOK -->
+        <section class="py-16 px-4 bg-[#0a0a1a]">
+            <div class="max-w-2xl mx-auto space-y-8 reveal">
+                <h3 class="font-pixel text-yellow-400 text-center text-lg md:text-xl mb-8">MESSAGE BOARD (RSVP)</h3>
+                
+                <div class="rpg-box p-6">
+                    <p class="font-pixel-text text-xl mb-6 text-yellow-200">[Kata Pembuka]</p>
+                    
+                    <form id="rsvp-form" class="space-y-4">
+                        <div>
+                            <label class="font-pixel text-[10px] block mb-2">NAMA PLAYER (TAMU):</label>
+                            <input type="text" required class="rpg-input w-full p-2" placeholder="Nama Anda...">
+                        </div>
+                        <div>
+                            <label class="font-pixel text-[10px] block mb-2">STATUS KEHADIRAN:</label>
+                            <select class="rpg-input w-full p-2 cursor-pointer">
+                                <option value="hadir">HADIR (JOIN QUEST)</option>
+                                <option value="tidak_hadir">TIDAK HADIR (SKIP)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="font-pixel text-[10px] block mb-2">UCAPAN & DOA:</label>
+                            <textarea required rows="4" class="rpg-input w-full p-2" placeholder="Tulis pesan..."></textarea>
+                        </div>
+                        <button type="submit" class="pixel-btn font-pixel text-xs px-4 py-3 w-full mt-4">
+                            KIRIM PESAN
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Fake Message List to fit the theme -->
+                <div class="space-y-4 mt-8">
+                    <div class="rpg-box p-4 border-gray-500">
+                        <p class="font-pixel text-[10px] text-yellow-400 mb-2">Player: NPC_Admin</p>
+                        <p class="font-pixel-text text-xl">Selamat menempuh hidup baru! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="py-12 text-center pb-24">
+            <h2 class="font-pixel text-xl text-yellow-400 mb-4">QUEST CLEARED!</h2>
+            <p class="font-pixel-text text-xl text-gray-400">Terima kasih atas doa dan restunya.</p>
+            <p class="font-pixel-text text-2xl text-white mt-4">Gilang & Fernanda</p>
+            <div class="mt-8 font-pixel text-[8px] text-gray-600">
+                Created with ♥ 
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- Custom Scripts -->
+    <script>
+        // 1. Cover & Audio Logic
+        const btnStart = document.getElementById('btn-start');
+        const coverScreen = document.getElementById('cover-screen');
+        const mainContent = document.getElementById('main-content');
+        const bgMusic = document.getElementById('bg-music');
+        const musicToggle = document.getElementById('music-toggle');
+        let isMusicPlaying = false;
+
+        btnStart.addEventListener('click', () => {
+            // Slide up cover
+            coverScreen.style.transform = 'translateY(-100%)';
+            
+            // Show main content
+            setTimeout(() => {
+                coverScreen.style.display = 'none';
+                mainContent.classList.remove('hidden');
+                // Trigger reflow
+                void mainContent.offsetWidth;
+                mainContent.classList.remove('opacity-0');
+                musicToggle.classList.remove('hidden');
+            }, 800);
+
+            // Play Music
+            bgMusic.volume = 0.5;
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+            }).catch((e) => console.log("Audio autoplay blocked by browser"));
+        });
+
+        // Toggle Music Button
+        musicToggle.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicToggle.style.backgroundColor = '#666';
+                musicToggle.innerHTML = '<span class="line-through">♪</span>';
+            } else {
+                bgMusic.play();
+                musicToggle.style.backgroundColor = '#facc15';
+                musicToggle.innerHTML = '♪';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+
+        // 2. Countdown Timer Logic
+        // Target Date: 25 Feb 2026, 14:22:00
+        const targetDate = new Date("February 25, 2026 14:22:00").getTime();
+
+        const countdownInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                clearInterval(countdownInterval);
+                document.getElementById("days").innerText = "00";
+                document.getElementById("hours").innerText = "00";
+                document.getElementById("minutes").innerText = "00";
+                document.getElementById("seconds").innerText = "00";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days.toString().padStart(2, '0');
+            document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = minutes.toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = seconds.toString().padStart(2, '0');
+        }, 1000);
+
+        // 3. Scroll Reveal Animation Logic (Intersection Observer)
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // Initialize observer after small delay to ensure DOM is ready
+        setTimeout(() => {
+            document.querySelectorAll('.reveal').forEach((el) => {
+                observer.observe(el);
+            });
+        }, 1000);
+
+        // 4. Copy to Clipboard Logic
+        function copyRekening() {
+            const rekeningText = document.getElementById("rekening").innerText;
+            const msg = document.getElementById("copy-msg");
+            
+            // Modern Clipboard API
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(rekeningText).then(() => {
+                    showCopySuccess(msg);
+                });
+            } else {
+                // Fallback for iFrames or non-HTTPS
+                const textArea = document.createElement("textarea");
+                textArea.value = rekeningText;
+                textArea.style.position = "fixed";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopySuccess(msg);
+                } catch (err) {
+                    console.error('Fallback: Oops, unable to copy', err);
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function showCopySuccess(msgElement) {
+            msgElement.style.opacity = '1';
+            setTimeout(() => {
+                msgElement.style.opacity = '0';
+            }, 2000);
+        }
+
+        // 5. RSVP Form Handler (Simulation)
+        document.getElementById('rsvp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            
+            btn.innerText = "UPLOADING...";
+            
+            setTimeout(() => {
+                btn.innerText = "DATA SAVED!";
+                btn.style.backgroundColor = "#22c55e"; // green
+                this.reset();
+                
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.backgroundColor = ""; // reset to default CSS
+                }, 3000);
+            }, 1500);
+        });
+
+    </script>
+</body>
+</html>
